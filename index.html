@@ -87,7 +87,7 @@ main,header{width:min(1150px,96%)}header{padding:12px 0;margin-bottom:12px}
 .fx-heart{display:block;color:#ff7798;font:900 12vmin Georgia;animation:pulse .46s alternate 2}
 .trio{display:flex;justify-content:center;gap:5px;margin-bottom:12px}
 .trio i{font:bold 40px/70px Georgia;background:repeating-linear-gradient(45deg,#562781 0 4px,#713393 4px 7px);border:3px solid ivory;border-radius:7px;width:51px;animation:showtime .28s var(--lag) both}
-@keyframes veil{0%,100%{opacity:0}10%,82%{opacity:1}}
+@keyframes veil{0%,100%{opacity:0}7%,92%{opacity:1}}
 @keyframes crystal{to{stroke-dashoffset:0}}
 @keyframes showtime{from{opacity:0;transform:scale(.5) translateY(20px)}to{opacity:1;transform:scale(1)}}
 @keyframes roll{0%{transform:translateY(0)}95%{transform:translateY(calc(-100% + var(--h) - 5px))}100%{transform:translateY(calc(-100% + var(--h)))}}
@@ -382,14 +382,15 @@ function host(name){g={rev:0,ps:[player(name)],phase:'lobby',mode:'classic'};pub
 function connect(mode){
 let name=$('name').value.trim(),room=$('room').value.trim().toUpperCase()
 if(!name)return say('Enter your name first.')
-if(mode==='practice'){host(name);move('bot');move('bot');return}
+if(mode==='practice'){try{localStorage.setItem('flip7.name',name)}catch{}host(name);move('bot');move('bot');return}
 if(!navigator.onLine)return say('Offline. Choose Practice with bots or reconnect for rooms.')
 if(!window.Peer)return say('Online play needs PeerJS. Check your internet connection and reload.')
-if(mode==='join'&&!/^[A-Z0-9]{7}$/.test(room))return say('Enter a seven-character code.')
-code=mode==='join'?room:Array.from(crypto.getRandomValues(new Uint8Array(7)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')
+if((mode==='join'||room)&&!/^[A-Z0-9]{7}$/.test(room))return say('Enter a seven-character code.')
+code=room||Array.from(crypto.getRandomValues(new Uint8Array(7)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')
+try{localStorage.setItem('flip7.name',name);if($('rememberRoom').checked)localStorage.setItem('flip7.room',code);else localStorage.removeItem('flip7.room')}catch{}
 say('Connecting…');let id='flip7-club-v3-'+code
 peer?.destroy();let net=peer=new Peer(mode==='join'?undefined:id)
-net.on('error',e=>{if(peer===net)say('Connection failed ('+e.type+'). Check the room code and network.')})
+net.on('error',e=>{if(peer===net)say(e.type==='unavailable-id'?'That room code is already in use. Join it or choose another code.':'Connection failed ('+e.type+'). Check the room code and network.')})
 net.on('disconnected',()=>{if(peer===net&&!net.destroyed)net.reconnect()})
 net.on('open',()=>{if(g)return;say('')
 if(mode==='create'){host(name);return}
@@ -556,7 +557,7 @@ function casinoEffects(){
  if(fresh.length){
   fxUntil=Math.max(fxUntil,now+dealTime)
   for(let e of fresh){
-   let ms={seven:3650,freeze:1150,three:1150,bust:1200,save:1100,four:1450,swap:1100,steal:1100,discard:1050,more:1100,zero:1000,lucky:950,unlucky:1250,penalty:1000,bonus:1250}[e.type]
+   let ms={seven:5000,freeze:3000,three:3000,bust:2500,save:2500,four:3500,swap:3000,steal:3000,discard:2500,more:2500,zero:2500,lucky:2000,unlucky:3000,penalty:2500,bonus:3500}[e.type]
    if(!ms)continue
    fxTimers.push(setTimeout(()=>showFX(e,ms),Math.max(0,fxUntil-now)))
    fxUntil+=ms
@@ -569,7 +570,9 @@ function casinoEffects(){
  clearTimeout(fxUnlock)
  fxUnlock=setTimeout(()=>{bar.classList.remove('busy');bar.inert=false},dealTime+25)
 }
+let recentMovesOpen=false
 function render(){
+const previousMoves=$('recentMoves');if(previousMoves)recentMovesOpen=previousMoves.open;
 document.body.classList.toggle('blue',!!g.v)
 document.body.classList.toggle('brutal',!!g.brutal)
 $('chatBtn').hidden=!code
@@ -579,9 +582,10 @@ let title=lobby?'Waiting room':play?(mine?'Your turn':esc(g.ps[g.turn].name)+'�
 let controls=play?mine?g.v?controlsV():(g.ask?'<strong>'+g.ask+' · Choose a player</strong>'+eligible(g.ask).map(i=>button(g.ps[i].name+' · '+(i+1),i)).join(''):button('Hit','hit')+button('Stay · '+pts(g.ps[me]),'stay',true,!g.ps[me].h.length)):'Waiting for '+esc(g.ps[g.turn].name)+'…':me?'Waiting for the host…':(lobby?button('+ Add bot','bot',true,g.ps.length>=18):'')+button(lobby?'Start game':end?'Play again':'Next round','start',false,g.ps.length<2||g.ps.some(p=>!p.online))
 $('app').innerHTML='<div class=row><div><small>'+(lobby?g.ps.length+' / 18 seats':'Round '+g.round+' · '+g.left+' cards left · Goal 200')+'</small><h2>'+title+'</h2></div>'+(code?'<button class=alt onclick=copyCode()>Copy '+(location.protocol==='file:'?'code':'invite')+' · '+code+'</button>':'Practice')+'</div>'+
 (lobby&&!me?modes():'')+'<div class=hint><span class=chip></span> <b>'+(g.v?(g.brutal?'Vengeance · Brutal · ':'Vengeance · '):'')+(g.mode==='blackjack'?'Blackjack style':'Classic')+'</b> · '+(lobby?(g.v?'Stayed hands remain targets. Zero forces a hit. Two 13s are safe.':g.mode==='blackjack'?'Keep drawing until you stay, bust, freeze or hit seven.':'Draw once, then pass to the next active player.')+(code?'<p>Share your code and keep the host tab open.</p>':''):esc(g.logs[0]||''))+'</div>'+table()+
-(!lobby?'<details><summary>Recent moves</summary>'+g.logs.map(l=>'<p>'+esc(l)+'</p>').join('')+'</details>':'')+'<section class="bar row">'+notices()+controls+'</section>';animateDeals();casinoEffects()}
-$('app').innerHTML='<div class=home><div class=fan>'+[4,7,12].map(card).join('')+'</div><h1>Flip <em>7</em></h1><p>Seven different numbers. One more risk.</p><section><small>Your seat</small><input id=name maxlength=18 placeholder="Enter your name" aria-label="Your name"><button onclick=connect("create")>Create private room →</button><div class=row><input id=room maxlength=7 placeholder="Room code" aria-label="Room code" style="text-transform:uppercase"><button class=alt onclick=connect("join")>Join</button></div></section><button class=alt onclick=connect("practice")>Practice with bots</button><div id=availability role=status></div></div>'
-$('room').value=location.hash.slice(1,8)
+(!lobby?'<details id=recentMoves '+(recentMovesOpen?'open':'')+'><summary>Recent moves</summary>'+g.logs.map(l=>'<p>'+esc(l)+'</p>').join('')+'</details>':'')+'<section class="bar row">'+notices()+controls+'</section>';animateDeals();casinoEffects()}
+$('app').innerHTML='<div class=home><div class=fan>'+[4,7,12].map(card).join('')+'</div><h1>Flip <em>7</em></h1><p>Seven different numbers. One more risk.</p><section><small>Your seat</small><input id=name maxlength=18 placeholder="Enter your name" aria-label="Your name"><input id=room maxlength=7 placeholder="Room code (optional to create)" aria-label="Room code" style="text-transform:uppercase"><small>Use seven letters or digits, or leave blank for a random room.</small><label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type=checkbox id=rememberRoom checked style="width:auto;min-width:16px;accent-color:#ffcb54">Remember my room code</label><button onclick=connect("create")>Create private room →</button><button class=alt onclick=connect("join")>Join room</button></section><button class=alt onclick=connect("practice")>Practice with bots</button><div id=availability role=status></div></div>'
+try{$('name').value=localStorage.getItem('flip7.name')||'';$('room').value=localStorage.getItem('flip7.room')||''}catch{}
+if(location.hash)$('room').value=location.hash.slice(1,8).toUpperCase()
 
 let cached=false
 function availability(){
