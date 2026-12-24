@@ -120,7 +120,7 @@ dialog{max-height:85dvh;overflow:auto}
 .hand .card:is([data-v="+10"],[data-v="-10"]){white-space:nowrap;overflow-wrap:normal;font:800 15px/1 Arial,sans-serif;letter-spacing:-.5px}
 .south .hand .card:is([data-v="+10"],[data-v="-10"]){font-size:19px}
 .hand .card:is([data-v="+10"],[data-v="-10"])+.card:not(.repeat){margin-left:-5px}
-</style>
+body.brutal{background:radial-gradient(ellipse at top,#531c27,#19090e 72%) fixed}.brutal .felt{background:repeating-linear-gradient(45deg,#fff1 0,transparent 1px,transparent 4px),radial-gradient(ellipse,#b52e3e,#711523 70%,#350811);border-color:#542b28;box-shadow:0 0 0 2px #e58b65,0 0 0 9px #39151a,0 14px 0 6px #240b10,0 25px 32px #0009,inset 0 0 0 3px #d98b71,inset 0 0 35px #350811}.brutal section,.brutal .bar,.brutal dialog,.brutal .plate{background:#39121d}.brutal .hint,.brutal small,.brutal p{color:#ffd0c9}.brutal .busted .plate{background:#731c2d}.casino.freeze{background:radial-gradient(ellipse,#b7efff44,#063451dd);box-shadow:inset 0 0 100px #a8edff}.casino.three,.casino.four{background:radial-gradient(ellipse,#7545ad88,#160b32e8)}.four,.swap{--bg:#492879;--fg:#e8caff}.steal,.discard,.unlucky,.penalty{--bg:#702032;--fg:#ffd0bd}.more,.lucky,.bonus{--bg:#72501a;--fg:#ffe49a}.zero{--bg:#25233e;--fg:#d8d6ff}.fx-symbol{display:block;font:900 clamp(60px,17vmin,150px)/1 Georgia;color:var(--fg);text-shadow:0 0 35px currentColor;animation:impact .65s ease-out both}.casino.steal .fx-symbol{animation:snatch .7s ease-out both}.casino.swap .fx-symbol{animation:exchange .8s ease-in-out both}.casino.discard .fx-symbol,.casino.unlucky .fx-symbol{animation:shatter .8s ease-out both}.casino.zero .fx-symbol{animation:voidpulse .8s ease-out both}.casino.penalty,.casino.unlucky,.brutal .casino.bust,.brutal .casino.bonus{background:radial-gradient(ellipse,#d32c3655,#29040deb);box-shadow:inset 0 0 110px #f32d4566}.brutal .casino:not(.freeze) .fx-panel{filter:drop-shadow(0 0 18px #ff263c88)}.casino .trio i{animation:cardstrike .45s var(--lag) both}@keyframes impact{from{transform:scale(1.7);opacity:0}55%{transform:scale(.88)}to{transform:scale(1);opacity:1}}@keyframes snatch{from{transform:translateX(65vw) rotate(25deg);opacity:0}to{transform:translateX(0) rotate(-8deg);opacity:1}}@keyframes exchange{from{transform:rotate(-180deg) scale(.5)}to{transform:rotate(0) scale(1)}}@keyframes shatter{0%{transform:scale(.5)}45%{transform:scale(1.3) rotate(-12deg)}to{transform:scale(1) rotate(8deg)}}@keyframes voidpulse{from{transform:scale(2);opacity:0}to{transform:scale(1);opacity:1}}@keyframes cardstrike{from{transform:translateY(-35vh) rotate(-20deg);opacity:0}70%{transform:translateY(8px) rotate(5deg)}to{transform:translateY(0);opacity:1}}</style>
 <header><b>♠ CARD CLUB</b><button class=alt onclick="rules.showModal()">How to play</button><button hidden id=chatBtn onclick="openChat()">Chat</button><dialog id=roomChat><div class=row><h2>Table chat</h2><button class=alt onclick="this.closest('dialog').close()">Close</button></div><p id=chatInfo>Visible to everyone in this room</p><div id=messages role=log></div><form onsubmit="event.preventDefault();sendChat()"><input id=draft maxlength=300 placeholder="Message the table" aria-label="Message"><button>Send</button></form></dialog></header><main><div id=app></div><p id=msg role=status></p><footer>Flip 7 · An unofficial game table · Game design by Eric Olsen</footer></main>
 <dialog id=rules><small>First to 200</small><details><summary>Vengeance · 108 cards</summary><p>Stay keeps your hand in play. Even after staying, you can be targeted and must resolve any actions you receive. Only busted hands are protected.</p><p>Zero forces you to hit and wipes out your round score unless you reach seven. Unlucky 7 clears your entire hand and leaves only the 7. Two 13s count separately. A third busts you.</p><p>Steal takes another player’s card. Swap exchanges cards between two hands. Discard removes a card you choose. Special numbers take effect when received.</p><p>Just One More forces one draw and then a stay. Flip Four forces four draws, stopping on bust or seven. Resolve actions and penalties in order after the draws if you survive.</p><p>Give penalties to any unbusted player. Halve first, rounding down, then subtract penalties, with a minimum of zero. Seven numbers end the round and earn 15 extra points.</p><p>Brutal allows negative scores and penalties on busted hands. At seven, take 15 or deduct 15 from someone else.</p></details><h2>Original deck</h2>Classic passes play after one draw. Blackjack style keeps you drawing until you stay, bust, freeze or reach seven numbers. Hit to draw one card. Stay to bank your points. A repeated number busts your hand for the round. Higher numbers appear more often. There’s one zero and twelve 12s.<p>Seven different numbers end the round for everyone and earn you 15 extra points. Double number points before adding bonuses.</p>Freeze banks someone’s points immediately. Flip Three forces up to three draws. You can target yourself. A ♥ beside a name means Second Chance is active. It cancels one duplicate.<p>Finish the round when someone reaches 200. Highest total wins.</p><button onclick="rules.close()">Got it</button></dialog>
 <script async src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
@@ -140,11 +140,14 @@ function scoreV(p){
 }
 function receive(i,c){
  const p=g.ps[i]
- if(c===7){pile.push(...p.h);p.h=[];log(p.name+' cleared their hand with Unlucky 7')}
+ if(c===7){pile.push(...p.h);p.h=[];log(p.name+' cleared their hand with Unlucky 7');special(p,'unlucky','UNLUCKY 7',p.name+' lost their hand')}
  if(isNum(c)&&p.h.filter(x=>x===c).length>=(c===13?2:1)){
  p.bust=c;p.out='Bust';log(p.name+' busted');special(p,'bust','BUST · '+c,p.name+' busted on '+c);return
  }
  p.h.push(c)
+ if(c===0)special(p,'zero','ZERO',p.name+' must hit · Round score at risk')
+ if(c===13)special(p,'lucky','LUCKY 13',p.name+' received a 13')
+ if(c==='÷2'||typeof c==='number'&&c<0)special(p,'penalty',String(c),p.name+' received '+c+' penalty')
 }
 function optionsV(){
  const a=g.ask,opts=[]
@@ -162,7 +165,7 @@ function optionsV(){
 function resolveV(x){
  const i=g.turn,a=g.ask,who=g.ps[i].name
  g.ask=null
- if(a==='Bonus'){g.ps[x].delta=x===i?15:-15;log(who+(x===i?' took +15':' took 15 from '+g.ps[x].name));return}
+ if(a==='Bonus'){g.ps[x].delta=x===i?15:-15;special(g.ps[x],'bonus',x===i?'+15':'−15',x===i?who+' took +15':who+' deducted 15 from '+g.ps[x].name);log(who+(x===i?' took +15':' took 15 from '+g.ps[x].name));return}
  if(typeof x==='string'){
  let [k,j]=x.split(':').map(Number),p=g.ps[k]
  if(a==='Swap'){g.first=[k,j];g.ask='Exchange';return}
@@ -170,13 +173,13 @@ function resolveV(x){
  if(a==='Exchange'){
  let [l,m]=g.first,q=g.ps[l],d=q.h.splice(m,1)[0]
  log(who+' swapped '+q.name+'’s '+d+' with '+p.name+'’s '+c)
- receive(l,c);receive(k,d);g.first=null
- }else if(a==='Steal'){log(who+' stole '+c+' from '+p.name);receive(i,c)}
- else{pile.push(c);log(who+' discarded '+p.name+'’s '+c)}
+ special(q,'swap','SWAP',who+' exchanged cards between '+q.name+' and '+p.name);receive(l,c);receive(k,d);g.first=null
+ }else if(a==='Steal'){log(who+' stole '+c+' from '+p.name);special(g.ps[i],'steal','STEAL',who+' stole '+face(c)+' from '+p.name);receive(i,c)}
+ else{special(p,'discard','DISCARD',who+' discarded '+p.name+'’s '+face(c));pile.push(c);log(who+' discarded '+p.name+'’s '+c)}
  }else{
  log(who+' played '+a+' on '+g.ps[x].name)
- if(a==='Flip Four')g.q.unshift({i:x,n:4})
- else if(a==='Just One More')g.q.unshift({i:x,n:1},{i:x,stop:true})
+ if(a==='Flip Four'){special(g.ps[x],'four','FLIP FOUR',who+' forced '+g.ps[x].name+' to draw four');g.q.unshift({i:x,n:4})}
+ else if(a==='Just One More'){special(g.ps[x],'more','JUST ONE MORE',who+' forced '+g.ps[x].name+' to draw once and stay');g.q.unshift({i:x,n:1},{i:x,stop:true})}
  else receive(x,a)
  }
  if(actions.includes(a)||a==='Exchange')pile.push(a==='Exchange'?'Swap':a)
@@ -534,9 +537,9 @@ function showFX(e,ms){
  let layer=document.createElement('div'),type=e.type
  layer.className='casino '+type;layer.setAttribute('aria-hidden','true')
  layer.style.setProperty('--duration',ms+'ms')
- let title={freeze:'FROZEN',seven:'FLIP 7',three:'FLIP THREE',bust:'BUST',save:e.label.includes('Saved')?'SAVED!':'SECOND CHANCE'}[type]
- let icon=type==='save'?'<span class=fx-heart>♥</span>':type==='three'?'<div class=trio>'+[1,2,3].map(n=>'<i style="--lag:'+n*85+'ms">'+n+'</i>').join('')+'</div>':''
- layer.innerHTML=(type==='seven'?sparks(false)+Array.from({length:48},(_,i)=>'<span class=burst style="--angle:'+i*7.5+'deg;--delay:'+(1460+i%2*410)+'ms">✦</span>').join(''):'')+'<div class=fx-panel>'+icon+'<strong class=fx-title>'+title+'</strong>'+(type==='seven'?reels():'')+'<div class=fx-message>'+esc(e.description)+'</div></div>'
+ let title={freeze:'FROZEN',seven:'FLIP 7',three:'FLIP THREE',bust:'BUST',save:e.label.includes('Saved')?'SAVED!':'SECOND CHANCE',four:'FLIP FOUR',swap:'SWAP',steal:'STEAL',discard:'DISCARD',more:'JUST ONE MORE',zero:'ZERO',lucky:'LUCKY 13',unlucky:'UNLUCKY 7',penalty:e.label,bonus:e.label}[type]
+ let icon=type==='save'?'<span class=fx-heart>♥</span>':(type==='three'||type==='four')?'<div class=trio>'+Array.from({length:type==='four'?4:3},(_,i)=>i+1).map(n=>'<i style="--lag:'+n*85+'ms">'+n+'</i>').join('')+'</div>':({swap:'⇄',steal:'♠',discard:'✕',more:'1',zero:'0',lucky:'13',unlucky:'7',penalty:'↓',bonus:'♦'}[type]?'<span class=fx-symbol>'+({swap:'⇄',steal:'♠',discard:'✕',more:'1',zero:'0',lucky:'13',unlucky:'7',penalty:'↓',bonus:'♦'}[type])+'</span>':'')
+ layer.innerHTML=(type==='freeze'?ice()+sparks(true):'')+(type==='seven'?sparks(false)+Array.from({length:48},(_,i)=>'<span class=burst style="--angle:'+i*7.5+'deg;--delay:'+(1460+i%2*410)+'ms">✦</span>').join(''):'')+'<div class=fx-panel>'+icon+'<strong class=fx-title>'+esc(title)+'</strong>'+(type==='seven'?reels():'')+'<div class=fx-message>'+esc(e.description)+'</div></div>'
  document.body.append(layer);setTimeout(()=>layer.remove(),ms)
 }
 function casinoEffects(){
@@ -553,7 +556,7 @@ function casinoEffects(){
  if(fresh.length){
   fxUntil=Math.max(fxUntil,now+dealTime)
   for(let e of fresh){
-   let ms={seven:3650,freeze:1150,three:1150,bust:1200,save:1100}[e.type]
+   let ms={seven:3650,freeze:1150,three:1150,bust:1200,save:1100,four:1450,swap:1100,steal:1100,discard:1050,more:1100,zero:1000,lucky:950,unlucky:1250,penalty:1000,bonus:1250}[e.type]
    if(!ms)continue
    fxTimers.push(setTimeout(()=>showFX(e,ms),Math.max(0,fxUntil-now)))
    fxUntil+=ms
@@ -570,7 +573,7 @@ function render(){
 document.body.classList.toggle('blue',!!g.v)
 document.body.classList.toggle('brutal',!!g.brutal)
 $('chatBtn').hidden=!code
-document.querySelector('meta[name=theme-color]').content=g.v?'#07142b':'#101a1b'
+document.querySelector('meta[name=theme-color]').content=g.brutal?'#390d18':g.v?'#07142b':'#101a1b'
 let lobby=g.phase==='lobby',play=g.phase==='play',end=g.phase==='end',mine=play&&me===g.turn
 let title=lobby?'Waiting room':play?(mine?'Your turn':esc(g.ps[g.turn].name)+'’s turn'):end?g.ps.filter(p=>p.total===Math.max(...g.ps.map(q=>q.total))).map(p=>esc(p.name)).join(' & ')+' won!':'Round complete'
 let controls=play?mine?g.v?controlsV():(g.ask?'<strong>'+g.ask+' · Choose a player</strong>'+eligible(g.ask).map(i=>button(g.ps[i].name+' · '+(i+1),i)).join(''):button('Hit','hit')+button('Stay · '+pts(g.ps[me]),'stay',true,!g.ps[me].h.length)):'Waiting for '+esc(g.ps[g.turn].name)+'…':me?'Waiting for the host…':(lobby?button('+ Add bot','bot',true,g.ps.length>=18):'')+button(lobby?'Start game':end?'Play again':'Next round','start',false,g.ps.length<2||g.ps.some(p=>!p.online))
