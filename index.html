@@ -513,6 +513,7 @@ function animateDeals(){
      {transform:pose(.15,3,1.08,9),opacity:1,offset:.77},
      {transform:landing,opacity:1,offset:1}
    ],{duration:travel,delay,fill:'both',easing:'ease-in-out'})
+   setTimeout(()=>partySound('deal'),delay+travel*.48);
    const flip=setTimeout(()=>{el.classList.add('revealed');if(multi&&[0,7,13,'Chance','÷2'].includes(c)||multi&&typeof c==='number'&&c<0)el.classList.add('mini-flash')},delay+travel*.48)
    const cleanup=()=>{
      clearTimeout(flip);clearTimeout(fallback);flight.cancel();el.classList.remove('dealing','revealed')
@@ -548,7 +549,7 @@ function reels(){
  return '<div class=slots>'+[0,1,2].map(i=>'<div class=reel><div class=strip style="--spin:'+(980+i*240)+'ms">'+Array.from('♠♥3♦5♣9♥2♠7').map(x=>'<i>'+x+'</i>').join('')+'</div></div>').join('')+'</div><div class=prize>+15 BONUS</div>'
 }
 function showFX(e,ms){
-if(tv&&g.sound)partySound(e.type);
+partySound(e.type==='save'&&e.label.includes('Saved')?'saved':e.type);
  let layer=document.createElement('div'),type=e.type
  layer.className='casino '+type;layer.setAttribute('aria-hidden','true')
  layer.style.setProperty('--duration',ms+'ms')
@@ -600,9 +601,11 @@ function casinoEffects(){
  clearTimeout(fxUnlock)
  fxUnlock=setTimeout(()=>{bar.classList.remove('busy');bar.inert=false},dealTime+25)
 }
+let soundRound,soundLog='';function staySound(){let l=g.logs?.[0]||'';if(soundRound===g.round&&l!==soundLog&&/ stayed$/.test(l))partySound('stay');soundRound=g.round;soundLog=l}
 let recentMovesOpen=false
 function render(){
 if(g.party){renderParty();return}
+staySound();
 const previousMoves=$('recentMoves');if(previousMoves)recentMovesOpen=previousMoves.open;
 document.body.classList.toggle('blue',!!g.v)
 document.body.classList.toggle('brutal',!!g.brutal)
@@ -612,7 +615,7 @@ let lobby=g.phase==='lobby',play=g.phase==='play',end=g.phase==='end',mine=play&
 let title=lobby?'Waiting room':play?(mine?'Your turn':esc(g.ps[g.turn].name)+'’s turn'):end?g.ps.filter(p=>p.total===Math.max(...g.ps.map(q=>q.total))).map(p=>esc(p.name)).join(' & ')+' won!':'Round complete'
 let controls=play?mine?g.v?controlsV():(g.ask?'<strong>'+g.ask+' · Choose a player</strong>'+eligible(g.ask).map(i=>button(g.ps[i].name+' · '+(i+1),i)).join(''):button('Hit','hit')+button('Stay · '+pts(g.ps[me]),'stay',true,!g.ps[me].h.length)):'Waiting for '+esc(g.ps[g.turn].name)+'…':me?'Waiting for the host…':(lobby?button('+ Add bot','bot',true,g.ps.length>=18):'')+button(lobby?'Start game':end?'Play again':'Next round','start',false,g.ps.length<2||g.ps.some(p=>!p.online))
 $('app').innerHTML='<div class=row><div><small>'+(lobby?g.ps.length+' / 18 seats':'Round '+g.round+' · '+g.left+' cards left · Goal 200')+'</small><h2>'+title+'</h2></div>'+(code?'<button class=alt onclick=copyCode()>Copy '+(location.protocol==='file:'?'code':'invite')+' · '+code+'</button>':'Practice')+'</div>'+
-(lobby&&!me?modes():'')+'<div class=hint><span class=chip></span> <b>'+(g.v?(g.brutal?'Vengeance · Brutal · ':'Vengeance · '):'')+(g.mode==='blackjack'?'Blackjack style':'Classic')+'</b> · '+(lobby?(g.v?'Stayed hands remain targets. Zero forces a hit. Two 13s are safe.':g.mode==='blackjack'?'Keep drawing until you stay, bust, freeze or hit seven.':'Draw once, then pass to the next active player.')+(code?'<p>Share your code and keep the host tab open.</p>':''):esc(g.logs[0]||''))+'</div>'+table()+
+audioSettings()+(lobby&&!me?modes():'')+'<div class=hint><span class=chip></span> <b>'+(g.v?(g.brutal?'Vengeance · Brutal · ':'Vengeance · '):'')+(g.mode==='blackjack'?'Blackjack style':'Classic')+'</b> · '+(lobby?(g.v?'Stayed hands remain targets. Zero forces a hit. Two 13s are safe.':g.mode==='blackjack'?'Keep drawing until you stay, bust, freeze or hit seven.':'Draw once, then pass to the next active player.')+(code?'<p>Share your code and keep the host tab open.</p>':''):esc(g.logs[0]||''))+'</div>'+table()+
 (!lobby?'<details id=recentMoves '+(recentMovesOpen?'open':'')+'><summary>Recent moves</summary>'+g.logs.map(l=>'<p>'+esc(l)+'</p>').join('')+'</details>':'')+'<section class="bar row">'+notices()+controls+'</section>';animateDeals();casinoEffects()}
 $('app').innerHTML='<div class=home><div class=fan>'+[4,7,12].map(card).join('')+'</div><h1>Flip <em>7</em></h1><p>Seven different numbers. One more risk.</p><section><small>Your seat</small><input id=name maxlength=18 placeholder="Enter your name" aria-label="Your name"><input id=room maxlength=7 placeholder="Room code (optional to create)" aria-label="Room code" style="text-transform:uppercase"><small>Use seven letters or digits, or leave blank for a random room.</small><label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type=checkbox id=rememberRoom checked style="width:auto;min-width:16px;accent-color:#ffcb54">Remember my room code</label><button onclick=connect("create")>Create private room →</button><button class=alt onclick=connect("join")>Join online room</button><small>Party mode · TV + phones</small><button onclick=connect("tv")>Host on TV</button><button class=alt onclick=connect("partyjoin")>Join party on phone</button></section><button class=alt onclick=connect("practice")>Practice with bots</button><div id=availability role=status></div></div>'
 try{$('name').value=localStorage.getItem('flip7.name')||'';$('room').value=localStorage.getItem('flip7.room')||''}catch{}
@@ -634,8 +637,40 @@ function scheduleParty(){
  clients.forEach((c,i)=>{if(c.open)c.send({clock:partyDeadline})});
  timer=setTimeout(()=>{if(g.phase!=='play'||g.ps.some(p=>!p.online))return;let i=g.turn,p=g.ps[i],x=g.ask?auto():g.v&&p.h.includes(0)?'hit':'stay';if(bot)x=auto();if(!act(i,x))act(i,'hit');publish()},wait+duration)
 }
+let localVolume=70,localSound=true;
+try{localVolume=Number(localStorage.getItem('cardclub.volume')??70);localSound=localStorage.getItem('cardclub.sound')!=='off'}catch{}
+function audioUnlock(){try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
+document.addEventListener('pointerdown',()=>{if(!g?.party||tv)audioUnlock()},{passive:true});
+function audioSettings(){return '<details class=audio-settings><summary>Sound settings</summary><label><input type=checkbox '+(localSound?'checked':'')+' onchange="localSound=this.checked;saveAudio()"> Sound</label> <label>Volume <input type=range min=0 max=100 value='+localVolume+' oninput="localVolume=Number(this.value);saveAudio()"></label></details>'}
+function saveAudio(){try{localStorage.setItem('cardclub.volume',localVolume);localStorage.setItem('cardclub.sound',localSound?'on':'off')}catch{}}
 function partySound(type){
- try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();let notes=type==='seven'?[523,659,784,1047]:type==='bust'||type==='penalty'?[220,147,98]:[440,660,880];notes.forEach((f,i)=>{let o=audioCtx.createOscillator(),a=audioCtx.createGain(),t=audioCtx.currentTime+i*.12;o.type='triangle';o.frequency.value=f;a.gain.setValueAtTime(.12*g.volume/100,t);a.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(a);a.connect(audioCtx.destination);o.start(t);o.stop(t+.23)})}catch{}
+ if(g?.party?(!tv||!g.sound):!localSound)return;
+ try{audioUnlock();if(!audioCtx||audioCtx.state!=='running')return;
+ const ctx=audioCtx,t=ctx.currentTime,vol=Math.max(0,Math.min(1,(g?.party?g.volume:localVolume)/100));if(!vol)return;
+ function tone(f,d=.18,at=0,w='triangle',end=f,v=.14){let o=ctx.createOscillator(),a=ctx.createGain(),z=t+at;o.type=w;o.frequency.setValueAtTime(f,z);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),z+d);a.gain.setValueAtTime(.001,z);a.gain.linearRampToValueAtTime(v*vol,z+.008);a.gain.exponentialRampToValueAtTime(.001,z+d);o.connect(a);a.connect(ctx.destination);o.start(z);o.stop(z+d+.01)}
+ function noise(d,at,f,v=.12){let buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),x=buf.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);let src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buf;filter.type='bandpass';filter.frequency.value=f;filter.Q.value=.7;gain.gain.value=v*vol;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(t+at)}
+ function notes(ns,step=.12,w='triangle'){ns.forEach((f,i)=>tone(f,.22,i*step,w))}
+ switch(type){
+ case 'deal':noise(.09,0,1800+Math.random()*900,.22);noise(.055,.11,650,.16);break;
+ case 'freeze':noise(.25,0,3200,.24);noise(.13,.14,4800,.15);notes([1568,1175,1760],.13,'sine');break;
+ case 'three':notes([440,587,784]);break;
+ case 'four':notes([392,523,659,880]);break;
+ case 'steal':noise(.18,0,1600,.2);tone(720,.23,.02,'triangle',180);tone(950,.09,.2);break;
+ case 'swap':tone(260,.23,0,'sine',950);tone(950,.23,.12,'sine',260);noise(.15,.1,2200);break;
+ case 'discard':noise(.15,0,2600,.24);tone(180,.09,.08,'triangle',70);break;
+ case 'save':notes([523,784,1047,1319],.09,'sine');break;
+ case 'saved':noise(.12,0,900,.2);tone(160,.12,0);notes([659,880,1175],.1,'sine');break;
+ case 'lucky':notes([784,988,1175,1568],.075,'sine');break;
+ case 'unlucky':notes([392,294,196],.13,'sawtooth');noise(.22,.22,3400);break;
+ case 'zero':tone(350,.45,0,'sine',45);break;
+ case 'penalty':tone(150,.25,0,'square',95,.07);break;
+ case 'more':notes([330,392,494],.17);break;
+ case 'bust':noise(.22,0,400,.25);notes([220,165,110,65],.14,'triangle');break;
+ case 'seven':notes([523,659,784,1047,784,1047,1319,1568],.15);[523,659,784,1047].forEach(f=>tone(f,.7,1.2,'triangle',f,.08));break;
+ case 'stay':tone(1100,.07,0,'sine',700);noise(.06,.04,1800);break;
+ case 'bonus':notes([659,880,1047],.1);break;
+ }
+ }catch{}
 }
 function partyClock(){let el=$('partyClock');if(el)el.textContent=g?.deadline?Math.max(0,Math.ceil((g.deadline-Date.now())/1000))+'s':''}
 setInterval(partyClock,200);
@@ -646,7 +681,8 @@ function renderParty(){
  let lobby=g.phase==='lobby',play=g.phase==='play',paused=play&&g.ps.some(p=>!p.online),mine=play&&g.turn===me&&!paused,hostPhone=!tv&&me===0,p=g.ps[me],title=paused?'Paused · Player disconnected':lobby?'Waiting for players':play?g.ps[g.turn].name+'’s turn':g.phase==='end'?'Game over':'Round complete';
  let clock=play&&(tv||mine)?'<strong id=partyClock></strong>':'',invite=location.href.split('#')[0]+'#party-'+code;
  if(tv){
- $('app').innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+clock+'<button class=alt onclick="document.documentElement.requestFullscreen?.()">Fullscreen</button><button class=alt onclick="partySound(\'seven\')">Enable / test sound</button></div><div class=hint>'+ (g.brutal?'BRUTAL':g.v?'VENGEANCE':'CLASSIC')+' · Room '+esc(code)+'</div>'+ (lobby?'<div class=partyInvite><img alt="Scan to join party" width=150 height=150 src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(invite)+'"><h2>'+esc(code)+'</h2><p>Scan or enter the code on your phone</p></div>':'')+table()+'<section class="bar row">'+notices()+'</section>';
+ staySound();
+ $('app').innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+clock+'<button class=alt onclick="document.documentElement.requestFullscreen?.()">Fullscreen</button><button class=alt onclick="audioUnlock();setTimeout(()=>partySound(\'seven\'),100)">Enable / test sound</button></div><div class=hint>'+ (g.brutal?'BRUTAL':g.v?'VENGEANCE':'CLASSIC')+' · Room '+esc(code)+'</div>'+ (lobby?'<div class=partyInvite><img alt="Scan to join party" width=150 height=150 src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(invite)+'"><h2>'+esc(code)+'</h2><p>Scan or enter the code on your phone</p></div>':'')+table()+'<section class="bar row">'+notices()+'</section>';
  animateDeals();casinoEffects();
  }else{
  let settings=hostPhone?'<details id=partySettings><summary>Host settings</summary>'+(lobby?modes()+'<label>Turn timer <select onchange="move(\'setting:seconds:\'+this.value)">'+[0,5,10,15,20,25,30,45,60].map(n=>'<option value='+n+(g.seconds===n?' selected':'')+'>'+(n?n+' seconds':'Disabled')+'</option>').join('')+'</select></label>':'')+'<p>'+button(g.sound?'Mute TV':'Enable TV sound','setting:sound:'+(g.sound?0:1),true)+'</p><label>TV volume <input type=range min=0 max=100 value='+g.volume+' onchange="move(\'setting:volume:\'+this.value)"></label>'+g.ps.map((q,i)=>!q.online?button('Replace '+q.name+' with bot','replace:'+i,true):'').join('')+'</details>':'';
