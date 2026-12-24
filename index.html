@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Flip 7">
 <meta name="mobile-web-app-capable" content="yes"><title>Flip 7 · Card Club</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#fff4d8;background:radial-gradient(ellipse at 50% 30%,#156154,#082e2b 82%) fixed;font:16px system-ui;min-height:100vh}main,header{width:min(920px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid #fff3;margin-bottom:24px}b,small{font-weight:800;letter-spacing:2px}small{color:#a7d6bf;font-size:11px;text-transform:uppercase}h1,h2,p{margin:10px 0}h1{font:italic 900 clamp(60px,10vw,110px)/1 Georgia;letter-spacing:-5px;text-shadow:0 6px #082a28}em{color:#ffcb54}button,input{font:inherit;font-weight:750;border:none;padding:14px 19px;border-radius:12px;background:#ffcb54;color:#172d29;cursor:pointer}button:hover{filter:brightness(1.1);transform:translateY(-1px)}button:disabled{opacity:.5;cursor:default}.alt,input{background:#ffffff10;color:inherit;box-shadow:inset 0 0 0 1px #ffffff38}input{cursor:text;min-width:0;width:100%}input::placeholder{color:#afc7bc}section,article,dialog{background:#082c2bcc;border:1px solid #ffffff25;border-radius:22px;padding:21px;margin:12px 0}dialog{margin:auto;max-width:min(440px,92vw);color:inherit;background:#103e38;line-height:1.55}dialog::backdrop{background:#001b19aa}.home{text-align:center;max-width:415px;margin:0 auto}.home section{display:grid;gap:13px;text-align:left}.home .row{flex-wrap:nowrap}.fan{padding-top:35px;height:165px}.card{display:inline-grid;place-items:center;vertical-align:middle;background:var(--c);color:#182d2d;border:3px solid ivory;box-shadow:0 4px 6px #0004,inset 0 0 0 2px #172a2933;border-radius:9px;width:50px;height:69px;font:bold 27px Georgia;position:relative}.card:before,.card:after{content:attr(data-v);position:absolute;top:3px;left:4px;font:800 9px system-ui}.card:after{inset:auto 4px 3px auto;transform:rotate(180deg)}.fan .card{width:93px;height:128px;font-size:56px;margin:0 -10px;border-radius:14px;transform:rotate(-17deg)}.fan .card:nth-child(2){transform:translateY(-17px)}.fan .card:last-child{transform:rotate(17deg)}.active{border-color:#ffcb54;background:#154c40}.hand{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.bar{position:sticky;bottom:8px;background:#092e29;box-shadow:0 5px 25px #001c1a99;z-index:2}p{color:#c3dfcf}#msg{text-align:center;color:#ffda8b}strong{font-size:21px}article{padding:16px}footer{padding:16px 0;text-align:center;color:#a6c4b8;font-size:12px}summary{cursor:pointer}@media(max-width:550px){.card{width:39px;height:57px;font-size:21px}article{padding:12px}.hand{gap:4px}button{padding:13px}section{padding:15px}}
+*{box-sizing:border-box}body{margin:0;color:#fff4d8;background:radial-gradient(ellipse at 50% 30%,#156154,#082e2b 82%) fixed;font:16px system-ui;min-height:100vh}main,header{width:min(920px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid #fff3;margin-bottom:24px}b,small{font-weight:800;letter-spacing:2px}small{color:#a7d6bf;font-size:11px;text-transform:uppercase}h1,h2,p{margin:10px 0}h1{font:italic 900 clamp(60px,10vw,110px)/1 Georgia;letter-spacing:-5px;text-shadow:0 6px #082a28}em{color:#ffcb54}button,input{font:inherit;font-weight:750;border:none;padding:14px 19px;border-radius:12px;background:#ffcb54;color:#172d29;cursor:pointer}@media(hover:hover){button:hover{filter:brightness(1.1);transform:translateY(-1px)}}button:disabled{opacity:.5;cursor:default}.alt,input{background:#ffffff10;color:inherit;box-shadow:inset 0 0 0 1px #ffffff38}input{cursor:text;min-width:0;width:100%}input::placeholder{color:#afc7bc}section,article,dialog{background:#082c2bcc;border:1px solid #ffffff25;border-radius:22px;padding:21px;margin:12px 0}dialog{margin:auto;max-width:min(440px,92vw);color:inherit;background:#103e38;line-height:1.55}dialog::backdrop{background:#001b19aa}.home{text-align:center;max-width:415px;margin:0 auto}.home section{display:grid;gap:13px;text-align:left}.home .row{flex-wrap:nowrap}.fan{padding-top:35px;height:165px}.card{display:inline-grid;place-items:center;vertical-align:middle;background:var(--c);color:#182d2d;border:3px solid ivory;box-shadow:0 4px 6px #0004,inset 0 0 0 2px #172a2933;border-radius:9px;width:50px;height:69px;font:bold 27px Georgia;position:relative}.card:before,.card:after{content:attr(data-v);position:absolute;top:3px;left:4px;font:800 9px system-ui}.card:after{inset:auto 4px 3px auto;transform:rotate(180deg)}.fan .card{width:93px;height:128px;font-size:56px;margin:0 -10px;border-radius:14px;transform:rotate(-17deg)}.fan .card:nth-child(2){transform:translateY(-17px)}.fan .card:last-child{transform:rotate(17deg)}.active{border-color:#ffcb54;background:#154c40}.hand{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.bar{position:sticky;bottom:8px;background:#092e29;box-shadow:0 5px 25px #001c1a99;z-index:2}p{color:#c3dfcf}#msg{text-align:center;color:#ffda8b}strong{font-size:21px}article{padding:16px}footer{padding:16px 0;text-align:center;color:#a6c4b8;font-size:12px}summary{cursor:pointer}@media(max-width:550px){.card{width:39px;height:57px;font-size:21px}article{padding:12px}.hand{gap:4px}button{padding:13px}section{padding:15px}}
 
 body{background:radial-gradient(ellipse at top,#253633,#101a1b 65%);min-height:100vh}
 main,header{width:min(1150px,96%)}header{padding:12px 0;margin-bottom:12px}
@@ -177,9 +177,25 @@ else return false
 return true}
 function auto(){let p=g.ps[g.turn];return g.ask?eligible(g.ask).sort((a,b)=>Number(a===g.turn)-Number(b===g.turn))[0]:pts(p)>=23?'stay':'hit'}
 function publish(){
-g.rev++;g.left=deck.length;clients.forEach((c,i)=>{if(c.open)c.send({g,i})});render();clearTimeout(timer)
+g.rev++;g.left=deck.length;clients.forEach((c,i)=>{if(c.open)try{c.send({g,i})}catch{setTimeout(()=>c.close(),0)}});render();clearTimeout(timer)
 if(g.phase==='play'&&g.ps[g.turn].bot)timer=setTimeout(()=>move(auto()),850+dealTime)}
-function move(x){if(me){if(link?.open)link.send({x,rev:g.rev});return}
+let lastSent,pending=false,ackTimer,retryTimer,redial
+function feedback(message){
+ say(message)
+ let bar=document.querySelector('.bar')
+ if(!bar)return
+ let note=bar.querySelector('.network')
+ if(!note){note=document.createElement('div');note.className='network';note.style.cssText='flex-basis:100%;text-align:center;color:#ffda8b';note.setAttribute('role','status');bar.append(note)}
+ note.textContent=message
+}
+function move(x){if(me){
+ if(pending)return
+ if(!link?.open){feedback('Reconnecting to host…');redial?.();return}
+ lastSent=link;pending=true
+ feedback('Waiting for host…')
+ ackTimer=setTimeout(()=>{if(pending){feedback('No reply. Reconnecting…');redial?.()}},5000)
+ try{link.send({x,rev:g.rev})}catch{redial?.()}
+ return}
 if(act(0,x)||g.ps[g.turn]?.bot&&g.phase==='play'&&act(g.turn,x))publish()}
 function host(name){g={rev:0,ps:[player(name)],phase:'lobby',mode:'classic'};publish()}
 function connect(mode){
@@ -197,17 +213,38 @@ net.on('disconnected',()=>{if(peer===net&&!net.destroyed)net.reconnect()})
 net.on('open',()=>{if(g)return;say('')
 if(mode==='create'){host(name);return}
 function dial(){
-let c=link=net.connect(id,{reliable:true,metadata:{name,token}})
-c.on('data',d=>{if(d.error){say(d.error);return}me=d.i;g=d.g;say('');render()})
-c.on('close',()=>{if(g&&link===c){say('Host connection lost. Retrying…');setTimeout(dial,2500)}})
-}dial()})
+ if(peer!==net||net.destroyed)return
+ clearTimeout(retryTimer);clearTimeout(ackTimer)
+ const old=link;link=null;old?.close()
+ let c
+ function retry(){
+ if(peer!==net||link!==c)return
+ link=null;clearTimeout(ackTimer);clearTimeout(retryTimer)
+ c?.close()
+ feedback('Reconnecting… Keep the host’s game open and active.')
+ retryTimer=setTimeout(dial,2200)
+ }
+ try{c=link=net.connect(id,{reliable:true,metadata:{name,token}})}catch{c=null;retry();return}
+ if(!c){retry();return}
+ retryTimer=setTimeout(retry,9000)
+ c.on('data',d=>{
+ if(link!==c)return
+ clearTimeout(retryTimer);clearTimeout(ackTimer)
+ if(d.error){link=null;c.close();pending=false;say(d.error);return}
+ let interrupted=pending&&c!==lastSent
+ pending=false;me=d.i;g=d.g;say('');render()
+ if(d.stale||interrupted)feedback(g.phase==='play'&&g.turn===me?'Table refreshed. Check your cards before choosing again.':'Table refreshed.')
+ })
+ c.on('close',retry);c.on('error',retry)
+}
+redial=dial;dial()})
 if(mode==='create')net.on('connection',c=>c.on('open',()=>{
 let m=c.metadata;if(!g||typeof m?.token!=='string'||typeof m.name!=='string'||!m.name.trim())return c.close()
 let i=keys.indexOf(m.token)
 if(i<0){if(g.phase!=='lobby'||g.ps.length>=18)return c.send({error:'Table full or already playing.'})
 i=g.ps.length;keys[i]=m.token;g.ps.push(player(m.name.trim().slice(0,18)))}
 clients.set(i,c);g.ps[i].online=true;publish()
-c.on('data',d=>{if(clients.get(i)===c&&d?.rev===g.rev&&act(i,d.x))publish()})
+c.on('data',d=>{if(clients.get(i)!==c)return;if(d?.rev===g.rev&&act(i,d.x))publish();else if(c.open)c.send({g,i,stale:true})})
 c.on('close',()=>{if(clients.get(i)===c){clients.delete(i);g.ps[i].online=false;publish()}})
 }))
 }
