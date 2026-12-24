@@ -557,7 +557,7 @@ function casinoEffects(){
  if(fresh.length){
   fxUntil=Math.max(fxUntil,now+dealTime)
   for(let e of fresh){
-   let ms={seven:5000,freeze:3000,three:3000,bust:2500,save:2500,four:3500,swap:3000,steal:3000,discard:2500,more:2500,zero:2500,lucky:2000,unlucky:3000,penalty:2500,bonus:3500}[e.type]
+   let ms={seven:4300,freeze:2000,three:2000,bust:1800,save:1800,four:2400,swap:2000,steal:2000,discard:1800,more:1800,zero:1700,lucky:1500,unlucky:2100,penalty:1700,bonus:2400}[e.type]
    if(!ms)continue
    fxTimers.push(setTimeout(()=>showFX(e,ms),Math.max(0,fxUntil-now)))
    fxUntil+=ms
