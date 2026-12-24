@@ -639,12 +639,24 @@ function scheduleParty(){
 }
 let localVolume=70,localSound=true;
 try{localVolume=Number(localStorage.getItem('cardclub.volume')??70);localSound=localStorage.getItem('cardclub.sound')!=='off'}catch{}
-function audioUnlock(){try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}
-document.addEventListener('pointerdown',()=>{if(!g?.party||tv)audioUnlock()},{passive:true});
-function audioSettings(){return '<details class=audio-settings><summary>Sound settings</summary><label><input type=checkbox '+(localSound?'checked':'')+' onchange="localSound=this.checked;saveAudio()"> Sound</label> <label>Volume <input type=range min=0 max=100 value='+localVolume+' oninput="localVolume=Number(this.value);saveAudio()"></label></details>'}
+let audioPrimed=false;
+function audioUnlock(gesture=false){
+ try{
+ if(!audioCtx||audioCtx.state==='closed'){audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioPrimed=false}
+ const ctx=audioCtx;
+ if(gesture&&(!audioPrimed||ctx.state!=='running')){
+ const source=ctx.createBufferSource();source.buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.02),ctx.sampleRate);source.connect(ctx.destination);source.start(0);audioPrimed=true;
+ }
+ return ctx.state==='running'?Promise.resolve():ctx.resume().catch(()=>{});
+ }catch{return Promise.resolve()}
+}
+function unlockGesture(){if(!g?.party||tv)audioUnlock(true)}
+for(const event of ['touchend','pointerup','click','keydown'])document.addEventListener(event,unlockGesture,{capture:true,passive:true});
+function testAudio(){audioUnlock(true).then(()=>{if(audioCtx?.state==='running')partySound('seven',true);else alert('Audio is still blocked. Tap Enable / test sound again and check your device volume.');})}
+function audioSettings(){return '<details class=audio-settings><summary>Sound settings</summary><label><input type=checkbox '+(localSound?'checked':'')+' onchange="localSound=this.checked;saveAudio()"> Sound</label> <label>Volume <input type=range min=0 max=100 value='+localVolume+' oninput="localVolume=Number(this.value);saveAudio()"></label> <button class=alt onclick="testAudio()">Enable / test sound</button></details>'}
 function saveAudio(){try{localStorage.setItem('cardclub.volume',localVolume);localStorage.setItem('cardclub.sound',localSound?'on':'off')}catch{}}
-function partySound(type){
- if(g?.party?(!tv||!g.sound):!localSound)return;
+function partySound(type,test=false){
+ if(!test&&(g?.party?(!tv||!g.sound):!localSound))return;
  try{audioUnlock();if(!audioCtx||audioCtx.state!=='running')return;
  const ctx=audioCtx,t=ctx.currentTime,vol=Math.max(0,Math.min(1,(g?.party?g.volume:localVolume)/100));if(!vol)return;
  function tone(f,d=.18,at=0,w='triangle',end=f,v=.14){let o=ctx.createOscillator(),a=ctx.createGain(),z=t+at;o.type=w;o.frequency.setValueAtTime(f,z);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),z+d);a.gain.setValueAtTime(.001,z);a.gain.linearRampToValueAtTime(v*vol,z+.008);a.gain.exponentialRampToValueAtTime(.001,z+d);o.connect(a);a.connect(ctx.destination);o.start(z);o.stop(z+d+.01)}
@@ -682,7 +694,7 @@ function renderParty(){
  let clock=play&&(tv||mine)?'<strong id=partyClock></strong>':'',invite=location.href.split('#')[0]+'#party-'+code;
  if(tv){
  staySound();
- $('app').innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+clock+'<button class=alt onclick="document.documentElement.requestFullscreen?.()">Fullscreen</button><button class=alt onclick="audioUnlock();setTimeout(()=>partySound(\'seven\'),100)">Enable / test sound</button></div><div class=hint>'+ (g.brutal?'BRUTAL':g.v?'VENGEANCE':'CLASSIC')+' · Room '+esc(code)+'</div>'+ (lobby?'<div class=partyInvite><img alt="Scan to join party" width=150 height=150 src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(invite)+'"><h2>'+esc(code)+'</h2><p>Scan or enter the code on your phone</p></div>':'')+table()+'<section class="bar row">'+notices()+'</section>';
+ $('app').innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+clock+'<button class=alt onclick="document.documentElement.requestFullscreen?.()">Fullscreen</button><button class=alt onclick="testAudio()">Enable / test sound</button></div><div class=hint>'+ (g.brutal?'BRUTAL':g.v?'VENGEANCE':'CLASSIC')+' · Room '+esc(code)+'</div>'+ (lobby?'<div class=partyInvite><img alt="Scan to join party" width=150 height=150 src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(invite)+'"><h2>'+esc(code)+'</h2><p>Scan or enter the code on your phone</p></div>':'')+table()+'<section class="bar row">'+notices()+'</section>';
  animateDeals();casinoEffects();
  }else{
  let settings=hostPhone?'<details id=partySettings><summary>Host settings</summary>'+(lobby?modes()+'<label>Turn timer <select onchange="move(\'setting:seconds:\'+this.value)">'+[0,5,10,15,20,25,30,45,60].map(n=>'<option value='+n+(g.seconds===n?' selected':'')+'>'+(n?n+' seconds':'Disabled')+'</option>').join('')+'</select></label>':'')+'<p>'+button(g.sound?'Mute TV':'Enable TV sound','setting:sound:'+(g.sound?0:1),true)+'</p><label>TV volume <input type=range min=0 max=100 value='+g.volume+' onchange="move(\'setting:volume:\'+this.value)"></label>'+g.ps.map((q,i)=>!q.online?button('Replace '+q.name+' with bot','replace:'+i,true):'').join('')+'</details>':'';
