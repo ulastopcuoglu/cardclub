@@ -663,7 +663,12 @@ function partySound(type,test=false){
  function noise(d,at,f,v=.12){let buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),x=buf.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);let src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buf;filter.type='bandpass';filter.frequency.value=f;filter.Q.value=.7;gain.gain.value=v*vol;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(t+at)}
  function notes(ns,step=.12,w='triangle'){ns.forEach((f,i)=>tone(f,.22,i*step,w))}
  switch(type){
- case 'deal':noise(.09,0,1800+Math.random()*900,.22);noise(.055,.11,650,.16);break;
+ case 'deal':{
+ const duration=.24,buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),x=buf.getChannelData(0);
+ let smooth=0,slow=0;const variation=.85+Math.random()*.3;
+ for(let i=0;i<x.length;i++){const u=i/ctx.sampleRate;let white=Math.random()*2-1;smooth+=.24*(white-smooth);slow+=.035*(white-slow);const slide=Math.pow(Math.sin(Math.PI*Math.min(1,u/.19)),1.5)*(u<.19?1:0);const land=Math.exp(-Math.pow((u-.185)/.023,2));x[i]=(smooth-slow)*slide*.32+slow*land*.18;}
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buf;src.playbackRate.value=variation;filter.type='lowpass';filter.frequency.value=2400;filter.Q.value=.3;gain.gain.value=.42*vol;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(t);break;
+ }
  case 'freeze':noise(.25,0,3200,.24);noise(.13,.14,4800,.15);notes([1568,1175,1760],.13,'sine');break;
  case 'three':notes([440,587,784]);break;
  case 'four':notes([392,523,659,880]);break;
