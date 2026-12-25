@@ -1,5 +1,5 @@
 const prefix='card-club:'+self.registration.scope+':'
-const key=prefix+'3'
+const key=prefix+'4'
 const files=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
